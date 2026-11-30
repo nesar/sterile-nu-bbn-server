@@ -1,6 +1,6 @@
 # sterile-nu-bbn-server
 
-[![CI](https://github.com/nesar-ai-assistant/sterile-nu-bbn-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/sterile-nu-bbn-server/actions/workflows/ci.yml)
+[![CI](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml)
 `analysis` `trial` `physics` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 An MCP server that **bridges sterile neutrino particle physics with Big Bang
@@ -106,7 +106,7 @@ needed, colorblind-safe palette); every plot tool accepts `save_pdf`.
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/sterile-nu-bbn-server.git && cd sterile-nu-bbn-server
+git clone https://github.com/nesar/sterile-nu-bbn-server.git && cd sterile-nu-bbn-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8007   # URL endpoint at http://127.0.0.1:8007/mcp
