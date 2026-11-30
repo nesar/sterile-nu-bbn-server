@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import numpy as np
 from dataclasses import dataclass
-from typing import Optional
 
 # ── Physical constants ──────────────────────────────────────────────
 GF = 1.1663788e-5       # Fermi constant [GeV^-2]
@@ -195,7 +194,7 @@ def _bbn_basis(neff, omega_b_h2, tau_n):
 
 
 def _apply(coeffs, basis):
-    return sum(c * b for c, b in zip(coeffs, basis))
+    return sum(c * b for c, b in zip(coeffs, basis, strict=True))
 
 
 def bbn_yp(

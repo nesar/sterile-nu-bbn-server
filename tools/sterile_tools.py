@@ -65,6 +65,16 @@ def _output_dir(output_dir: str) -> Path:
     return Path(output_dir)
 
 
+def _dispatch_site():
+    """(active HPC site or None, run_kernel) - None/None outside the MCP server
+    (notebooks, scripts, a dispatch node), where everything runs locally."""
+    try:
+        from mcp_server.dispatch import remote_site, run_kernel  # lazy: server-only
+    except ImportError:
+        return None, None
+    return remote_site(), run_kernel
+
+
 def _slug(params: dict) -> str:
     blob = ",".join(f"{k}={params[k]}" for k in sorted(params))
     return hashlib.sha1(blob.encode()).hexdigest()[:6]
@@ -301,7 +311,7 @@ def predict_grid(
     if combine == "zip":
         if len(masses_eV) != len(sin2_2thetas):
             raise ValueError("combine='zip' needs equal-length lists.")
-        pts = list(zip(masses_eV, sin2_2thetas))
+        pts = list(zip(masses_eV, sin2_2thetas, strict=True))
     elif combine == "product":
         pts = [(m, t) for m in masses_eV for t in sin2_2thetas]
     else:
@@ -312,7 +322,15 @@ def predict_grid(
     if bad:
         raise ValueError(f"Need m_s > 0 and 0 < sin2_2theta <= 1; got {bad[:3]}")
 
-    rows = [_point(m, t, mechanism, lepton_asymmetry) for m, t in pts]
+    site, run_kernel = _dispatch_site()
+    if site:  # HPC dispatch (set_dispatch): same kernel on a facility node
+        res = run_kernel("sterile_nu.kernels.predict_points",
+                         {"points": [list(p) for p in pts], "mechanism": mechanism,
+                          "lepton_asymmetry": lepton_asymmetry},
+                         pip_deps=["numpy", "scipy", "pydantic"], duration=300)
+        rows = res["result"]["rows"]
+    else:
+        rows = [_point(m, t, mechanism, lepton_asymmetry) for m, t in pts]
     out = _ensure_dir(_output_dir(output_dir))
     slug = _slug({"m": tuple(masses_eV), "t": tuple(sin2_2thetas),
                   "c": combine, "mech": mechanism, "L": lepton_asymmetry})
@@ -521,13 +539,21 @@ def scan_constraints(
               "theta_min": theta_min, "theta_max": theta_max,
               "n_points": n_points}
 
-    data = scan_parameter_space(
-        m_range_eV=(m_min_eV, m_max_eV),
-        theta_range=(theta_min, theta_max),
-        n_m=n_points,
-        n_theta=n_points,
-        mechanism=mechanism,
-    )
+    site, run_kernel = _dispatch_site()
+    if site:  # HPC dispatch (set_dispatch): same kernel on a facility node
+        res = run_kernel("sterile_nu.kernels.scan_parameter_space", dict(ranges, mechanism=mechanism),
+                         pip_deps=["numpy", "scipy", "pydantic"], duration=600)
+        data = {k: np.asarray(v, dtype=float) for k, v in res["result"].items() if k != "mechanism"}
+        computed_on = res.get("host", site)
+    else:
+        data = scan_parameter_space(
+            m_range_eV=(m_min_eV, m_max_eV),
+            theta_range=(theta_min, theta_max),
+            n_m=n_points,
+            n_theta=n_points,
+            mechanism=mechanism,
+        )
+        computed_on = "local"
 
     stem = f"scan_{mechanism}"
     if ranges != _SCAN_DEFAULTS:
@@ -577,6 +603,7 @@ def scan_constraints(
             "regimes_outside_validity": invalid,
             "mechanism": mechanism,
             **({"caveat": SF_NEFF_NOTE} if mechanism == "SF" else {}),
+            **({"computed_on": computed_on} if computed_on != "local" else {}),
         },
     }
 
@@ -660,10 +687,10 @@ def plot_exclusion(
 
         curves = {}
         for src, ls in (("NuSTAR", "-"), ("XMM", "-.")):
-            pts = sorted((l.m_s_keV, l.sin2_2theta_upper)
-                         for l in XRAY_LIMITS if src in l.source)
+            pts = sorted((lim.m_s_keV, lim.sin2_2theta_upper)
+                         for lim in XRAY_LIMITS if src in lim.source)
             if pts:
-                xm, xt = map(np.array, zip(*pts))
+                xm, xt = map(np.array, zip(*pts, strict=True))
                 curves[src] = (xm, xt)
                 ax.plot(xm, xt, color=c_x, ls=ls, lw=1.6)
                 handles.append(Line2D([], [], color=c_x, ls=ls))

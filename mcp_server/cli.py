@@ -4,7 +4,7 @@ import signal
 import subprocess
 import time
 
-from . import mcp
+from .server import run_server, server_config
 
 
 def free_port(port: int) -> None:
@@ -40,7 +40,7 @@ def free_port(port: int) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m mcp_server",
-        description="Run the sterile-nu-bbn MCP server.",
+        description="Run the MCP server wrapper.",
     )
     parser.add_argument(
         "--transport",
@@ -56,8 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--port",
         type=int,
-        default=8000,
-        help="Port for streamable-http transport.",
+        default=int(server_config().get("port", 8000)),
+        help="Port for streamable-http transport (default: [tool.mcp-server].port).",
     )
     return parser
 
@@ -66,7 +66,9 @@ def main() -> int:
     args = build_parser().parse_args()
     if args.transport == "streamable-http":
         free_port(args.port)
-        mcp.settings.host = args.host
-        mcp.settings.port = args.port
-    mcp.run(transport=args.transport)
+    run_server(
+        transport=args.transport,
+        host=args.host,
+        port=args.port,
+    )
     return 0

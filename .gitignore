@@ -7,3 +7,6 @@ build/
 output/
 *.npz
 .DS_Store
+.pytest_cache/
+.ruff_cache/
+*.part

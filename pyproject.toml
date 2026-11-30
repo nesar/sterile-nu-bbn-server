@@ -7,21 +7,33 @@ name = "sterile-nu-bbn-server"
 version = "0.1.0"
 description = "MCP server bridging sterile neutrino particle physics with Big Bang Nucleosynthesis cosmology."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = [
+    "mcp[cli]>=1.27,<2",
+    "pydantic>=2,<3",
     "numpy>=1.24",
     "scipy>=1.10",
     "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]
-mcp = ["mcp[cli]>=1.27,<2", "pydantic>=2,<3"]
-dev = ["pytest", "pytest-asyncio"]
+dev = ["pytest", "anyio", "ruff"]
 notebook = ["jupyter", "ipykernel"]
+# hpc = ["hep-genesis[iri]"]  # server-side dispatch: pip install -e <hep-genesis-agent>/backend[iri]
 
 [tool.mcp-server]
-tool_modules = ["tools", "mcp_server.dispatch"]
+name = "sterile-nu-bbn-server"
+skill_prefix = "sterile_nu"
+port = 8007
+hpc = true
+tags = ["analysis", "trial", "physics", "cosmology"]
+instructions_file = "mcp_server/INSTRUCTIONS.md"
+tool_modules = [
+    "tools.meta",
+    "tools.sterile_nu",
+    "mcp_server.dispatch",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -30,4 +42,15 @@ include = ["mcp_server*", "tools*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-asyncio_mode = "auto"
+markers = [
+    "network: needs internet (deselect with -m 'not network')",
+    "slow: takes more than ~30 s (deselect with -m 'not slow')",
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["notebooks"]  # exploratory notebooks are not linted
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "B008"]

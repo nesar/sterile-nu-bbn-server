@@ -1,9 +1,8 @@
 {
   "mcpServers": {
-    "sterile-nu-bbn": {
-      "command": "python",
-      "args": ["-m", "mcp_server"],
-      "cwd": "."
+    "sterile_nu": {
+      "command": "./run_server.sh",
+      "args": ["--transport", "stdio"]
     }
   }
 }
