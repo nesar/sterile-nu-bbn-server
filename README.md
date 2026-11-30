@@ -1,14 +1,14 @@
 # sterile-nu-bbn-server
 
 [![CI](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml)
-`analysis` `trial` `physics` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+`analysis` `trial` `physics` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 An MCP server that **bridges sterile neutrino particle physics with Big Bang
 Nucleosynthesis cosmology**: from particle parameters (m_s, sin²2θ,
 production mechanism) to ΔN_eff, relic density, light-element abundances,
 the X-ray decay line and free streaming in a single call, checked against
 observational data. Built as a companion to
-[`bbn-mcp-server`](https://github.com/nesar/bbn-mcp-server), extending the
+[`bbn-server`](https://github.com/nesar/bbn-server), extending the
 BBN framework into the BSM particle physics domain.
 
 ## At a glance
@@ -123,7 +123,7 @@ claude mcp add sterile_nu -- /path/to/sterile-nu-bbn-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 
