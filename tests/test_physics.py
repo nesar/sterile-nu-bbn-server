@@ -284,17 +284,21 @@ EXPECTED_TOOLS = {
 }
 
 
+# HPC dispatch tools: cross-server names matched by the hep-genesis harness
+DISPATCH_TOOLS = {"set_dispatch", "get_dispatch", "auth_status", "export_dispatch_pack"}
+
+
 def _mcp_tool_names():
     import asyncio
-    from mcp_server import mcp
-    return {t.name for t in asyncio.run(mcp.list_tools())}
+    from mcp_server import create_server
+    return {t.name for t in asyncio.run(create_server().list_tools())}
 
 
 def test_mcp_tool_names_are_domain_specific():
     names = _mcp_tool_names()
-    assert names == EXPECTED_TOOLS
-    # every name carries the server's domain token
-    assert all("sterile_nu" in n for n in names)
+    assert names == EXPECTED_TOOLS | DISPATCH_TOOLS
+    # every science / skill tool name carries the server's domain token
+    assert all("sterile_nu" in n for n in names - DISPATCH_TOOLS)
 
 
 def _unknown_tool_refs(text, names):
@@ -320,14 +324,15 @@ def test_skills_reference_real_tools():
 
 
 def test_skill_tools_and_prompts():
-    import asyncio, json
-    from mcp_server import load_sterile_nu_skill, list_sterile_nu_skills, mcp
-    index = json.loads(list_sterile_nu_skills())["metadata"]["skills"]
+    import asyncio
+    from mcp_server import create_server
+    from tools.meta import list_sterile_nu_skills, load_sterile_nu_skill
+    index = list_sterile_nu_skills().metadata["skills"]
     assert {"sterile-nu-bbn-constraints", "kev-sterile-dm-xray"} <= set(index)
     assert all(index.values())
-    text = json.loads(load_sterile_nu_skill("kev-sterile-dm-xray"))["metadata"]["instructions"]
+    text = load_sterile_nu_skill("kev-sterile-dm-xray").metadata["instructions"]
     assert "predict_sterile_nu_xray_line" in text
-    prompts = {p.name for p in asyncio.run(mcp.list_prompts())}
+    prompts = {p.name for p in asyncio.run(create_server().list_prompts())}
     assert set(index) <= prompts
 
 
