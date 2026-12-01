@@ -1,7 +1,7 @@
 # sterile-nu-bbn-server
 
 [![CI](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar/sterile-nu-bbn-server/actions/workflows/ci.yml)
-`analysis` `trial` `physics` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
+`analysis` `trial` `particle-physics` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 An MCP server that **bridges sterile neutrino particle physics with Big Bang
 Nucleosynthesis cosmology**: from particle parameters (m_s, sin²2θ,
@@ -16,7 +16,7 @@ BBN framework into the BSM particle physics domain.
 | | |
 |---|---|
 | Category | analysis, trial |
-| Domain | physics, cosmology |
+| Domain | particle physics, cosmology |
 | HPC dispatch | yes (IRI + Globus via hep-genesis) |
 | Skill prefix | `sterile_nu` (`list_sterile_nu_skills`, `load_sterile_nu_skill`) |
 | Default port | `8007` (streamable-http) |

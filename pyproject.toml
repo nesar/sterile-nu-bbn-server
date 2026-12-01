@@ -27,7 +27,7 @@ name = "sterile-nu-bbn-server"
 skill_prefix = "sterile_nu"
 port = 8007
 hpc = true
-tags = ["analysis", "trial", "physics", "cosmology"]
+tags = ["analysis", "trial", "particle-physics", "cosmology"]
 instructions_file = "mcp_server/INSTRUCTIONS.md"
 tool_modules = [
     "tools.meta",
